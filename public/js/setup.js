@@ -16,6 +16,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const errMsg = document.getElementById('err-msg');
 
   let resumeFile = null;
+  const targetRoleInput = document.getElementById('target-role');
+
+  function checkFormValidity() {
+    const roleValue = targetRoleInput.value.trim();
+    if (roleValue !== '' && resumeFile !== null) {
+      btnBegin.disabled = false;
+    } else {
+      btnBegin.disabled = true;
+    }
+  }
+
+  targetRoleInput.addEventListener('input', checkFormValidity);
 
   // --- Dropzone ---
   dropzone.addEventListener('click', () => resumeInput.click());
@@ -47,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
     dropzone.classList.add('hidden');
     resumePreview.classList.remove('hidden');
     hideError();
+    checkFormValidity();
   }
 
   function clearResume() {
@@ -54,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
     resumeInput.value = '';
     dropzone.classList.remove('hidden');
     resumePreview.classList.add('hidden');
+    checkFormValidity();
   }
 
   function showError(msg) {
@@ -81,9 +95,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const company = document.getElementById('company').value.trim();
     const jobDescription = document.getElementById('job-description').value.trim();
 
-    if (!targetRole) {
-      showError('Please enter your target role.');
-      document.getElementById('target-role').focus();
+    if (!targetRole || !resumeFile) {
+      showError('Please enter your target role and upload a resume.');
+      if (!targetRole) document.getElementById('target-role').focus();
       return;
     }
 

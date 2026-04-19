@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Setup — ZaraMock AI</title>
-  <meta name="description" content="Set up your AI mock interview. Upload your resume and enter your target role to begin." />
+  <title>Setup — AaliyaMock AI</title>
+  <meta name="description"
+    content="Set up your AI mock interview. Upload your resume and enter your target role to begin." />
   <link rel="stylesheet" href="/css/setup.css" />
 </head>
+
 <body>
 
   <!-- Header -->
   <header class="setup-header">
-    <a href="/" class="header-logo">ZaraMock AI</a>
+    <a href="/" class="header-logo">AaliyaMock AI</a>
     <div class="steps">
       <div class="step active">
         <span class="step-num">1</span>Setup
@@ -34,14 +37,16 @@
 
       <div class="card-eyebrow">Step 1 of 3</div>
       <h1 class="card-title">Set up your interview</h1>
-      <p class="card-sub">Aaliya will tailor every question to your resume and target role. The interview takes about 10 minutes.</p>
+      <p class="card-sub">Aaliya will tailor every question to your resume and target role. The interview takes about 10
+        minutes.</p>
 
       <form id="setup-form" novalidate>
 
         <!-- Candidate Name -->
         <div class="field">
           <label for="candidate-name">Your Name <span class="optional">(optional)</span></label>
-          <input type="text" id="candidate-name" name="candidateName" placeholder="e.g. Alex Johnson" autocomplete="name" />
+          <input type="text" id="candidate-name" name="candidateName" placeholder="e.g. Alex Johnson"
+            autocomplete="name" />
         </div>
 
         <!-- Role + Company -->
@@ -58,25 +63,40 @@
 
         <!-- Job Description -->
         <div class="field">
-          <label for="job-description">Job Description <span class="optional">(optional — paste for best results)</span></label>
-          <textarea id="job-description" name="jobDescription" placeholder="Paste the job description here to get the most targeted interview questions…"></textarea>
+          <label for="job-description">Job Description <span class="optional">(optional — paste for best
+              results)</span></label>
+          <textarea id="job-description" name="jobDescription"
+            placeholder="Paste the job description here to get the most targeted interview questions…"></textarea>
         </div>
 
         <div class="form-divider"></div>
 
         <!-- Resume Upload -->
         <div class="field">
-          <label>Resume <span class="optional">(optional — PDF or Word)</span></label>
+          <label>Resume <span style="color:var(--red)">*</span></label>
 
           <div id="dropzone" class="dropzone">
-            <div class="dropzone-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg></div>
+            <div class="dropzone-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="12" y1="18" x2="12" y2="12" />
+                <polyline points="9 15 12 12 15 15" />
+              </svg></div>
             <div class="dropzone-title">Drop your resume here or click to browse</div>
             <div class="dropzone-sub">PDF, DOC, DOCX — max 10MB</div>
             <input type="file" id="resume-input" name="resume" accept=".pdf,.doc,.docx" style="display:none" />
           </div>
 
           <div id="resume-preview" class="resume-preview hidden">
-            <span class="resume-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.49"/></svg></span>
+            <span class="resume-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+                <polyline points="10 9 9 9 8 9" />
+              </svg></span>
             <span id="resume-name" class="resume-name"></span>
             <button type="button" id="remove-resume" class="btn-remove" title="Remove">✕</button>
           </div>
@@ -86,7 +106,7 @@
         <div id="err-msg" class="error-msg hidden"></div>
 
         <!-- Submit -->
-        <button type="submit" id="btn-begin" class="btn-begin">
+        <button type="submit" id="btn-begin" class="btn-begin" disabled>
           <span id="btn-text">Begin Interview with Aaliya →</span>
           <span id="btn-loader" class="hidden">
             <span class="spinner"></span> Starting…
@@ -100,4 +120,5 @@
   <script src="/js/api.js"></script>
   <script src="/js/setup.js"></script>
 </body>
+
 </html>
