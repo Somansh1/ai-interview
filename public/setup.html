@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setup — ZaraMock AI</title>
+  <meta name="description" content="Set up your AI mock interview. Upload your resume and enter your target role to begin." />
+  <link rel="stylesheet" href="/css/setup.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="setup-header">
+    <a href="/" class="header-logo">ZaraMock AI</a>
+    <div class="steps">
+      <div class="step active">
+        <span class="step-num">1</span>Setup
+      </div>
+      <span class="step-sep">›</span>
+      <div class="step">
+        <span class="step-num">2</span>Interview
+      </div>
+      <span class="step-sep">›</span>
+      <div class="step">
+        <span class="step-num">3</span>Report
+      </div>
+    </div>
+    <div></div><!-- spacer -->
+  </header>
+
+  <!-- Main -->
+  <main class="setup-main">
+    <div class="setup-card">
+
+      <div class="card-eyebrow">Step 1 of 3</div>
+      <h1 class="card-title">Set up your interview</h1>
+      <p class="card-sub">Aaliya will tailor every question to your resume and target role. The interview takes about 10 minutes.</p>
+
+      <form id="setup-form" novalidate>
+
+        <!-- Candidate Name -->
+        <div class="field">
+          <label for="candidate-name">Your Name <span class="optional">(optional)</span></label>
+          <input type="text" id="candidate-name" name="candidateName" placeholder="e.g. Alex Johnson" autocomplete="name" />
+        </div>
+
+        <!-- Role + Company -->
+        <div class="field-row">
+          <div class="field">
+            <label for="target-role">Target Role <span style="color:var(--red)">*</span></label>
+            <input type="text" id="target-role" name="targetRole" placeholder="e.g. Software Engineer" required />
+          </div>
+          <div class="field">
+            <label for="company">Company <span class="optional">(optional)</span></label>
+            <input type="text" id="company" name="company" placeholder="e.g. Google, Goldman Sachs" />
+          </div>
+        </div>
+
+        <!-- Job Description -->
+        <div class="field">
+          <label for="job-description">Job Description <span class="optional">(optional — paste for best results)</span></label>
+          <textarea id="job-description" name="jobDescription" placeholder="Paste the job description here to get the most targeted interview questions…"></textarea>
+        </div>
+
+        <div class="form-divider"></div>
+
+        <!-- Resume Upload -->
+        <div class="field">
+          <label>Resume <span class="optional">(optional — PDF or Word)</span></label>
+
+          <div id="dropzone" class="dropzone">
+            <div class="dropzone-icon">📄</div>
+            <div class="dropzone-title">Drop your resume here or click to browse</div>
+            <div class="dropzone-sub">PDF, DOC, DOCX — max 10MB</div>
+            <input type="file" id="resume-input" name="resume" accept=".pdf,.doc,.docx" style="display:none" />
+          </div>
+
+          <div id="resume-preview" class="resume-preview hidden">
+            <span class="resume-icon">📎</span>
+            <span id="resume-name" class="resume-name"></span>
+            <button type="button" id="remove-resume" class="btn-remove" title="Remove">✕</button>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div id="err-msg" class="error-msg hidden"></div>
+
+        <!-- Submit -->
+        <button type="submit" id="btn-begin" class="btn-begin">
+          <span id="btn-text">Begin Interview with Aaliya →</span>
+          <span id="btn-loader" class="hidden">
+            <span class="spinner"></span> Starting…
+          </span>
+        </button>
+
+      </form>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/setup.js"></script>
+</body>
+</html>

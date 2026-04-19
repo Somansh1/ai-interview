@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interview Room — ZaraMock AI</title>
+  <meta name="description" content="Your AI mock interview with Aaliya is in progress." />
+  <link rel="stylesheet" href="/css/interview.css" />
+</head>
+<body>
+
+  <!-- ── Top Bar ────────────────────────────── -->
+  <header class="top-bar">
+    <div class="top-logo">ZaraMock AI</div>
+
+    <div class="top-steps">
+      <div class="tstep done">
+        <span class="tstep-dot">✓</span>
+        <span>Setup</span>
+      </div>
+      <span class="tstep-sep">›</span>
+      <div class="tstep active">
+        <span class="tstep-dot">2</span>
+        <span id="interview-phase">Interview</span>
+      </div>
+      <span class="tstep-sep">›</span>
+      <div class="tstep">
+        <span class="tstep-dot">3</span>
+        <span>Report</span>
+      </div>
+    </div>
+
+    <div class="candidate-chip" id="candidate-chip">Candidate</div>
+  </header>
+
+  <!-- ── Warning Banner ─────────────────────── -->
+  <div class="warning-banner" id="warning-banner" role="alert">
+    <span class="warning-icon">⚠</span>
+    <span>For the best interview experience, use <strong>Google Chrome</strong> with microphone permissions enabled.</span>
+    <button class="banner-close" id="banner-close" aria-label="Dismiss">✕</button>
+  </div>
+
+  <!-- ── Session label ──────────────────────── -->
+  <div class="session-label">
+    <h2>Mock Interview Session with Aaliya</h2>
+    <p>Aaliya will conduct an AI-powered interview tailored to your role. Your conversation is private and not stored.</p>
+  </div>
+
+  <!-- ── Main Content ───────────────────────── -->
+  <main class="interview-main">
+
+    <!-- Left Panel: Camera -->
+    <section class="panel-left" aria-label="Camera check">
+      <div>
+        <div class="panel-title">Check your camera</div>
+        <div class="panel-sub">Ensure you're in a well-lit area with your face clearly visible. The camera feed is local only — not transmitted.</div>
+      </div>
+
+      <!-- Camera Preview -->
+      <div class="camera-box">
+        <video id="camera-video" autoplay muted playsinline class="hidden"></video>
+
+        <div class="cam-placeholder" id="cam-placeholder">
+          <div class="cam-placeholder-icon">📷</div>
+          <div class="cam-placeholder-text">Please allow camera access for the best experience. Click "Start Interview" to continue without camera.</div>
+        </div>
+
+        <div id="cam-off-badge" class="hidden">
+          📷 Camera off
+        </div>
+      </div>
+
+      <!-- Transcript / user speech area (shown during interview) -->
+      <div class="transcript-section">
+        <div class="transcript-label">Your Response</div>
+        <div class="user-bubble-wrap hidden" id="user-bubble-wrap">
+          <span id="user-transcript"></span>
+        </div>
+      </div>
+
+      <!-- Text input fallback (shown if STT not available) -->
+      <div class="text-input-area hidden" id="text-input-area">
+        <input type="text" id="text-input" placeholder="Type your answer and press Enter…" />
+        <button id="btn-send">Send</button>
+      </div>
+    </section>
+
+    <!-- Right Panel: Orb + Tips -->
+    <section class="panel-right" aria-label="Interview with Aaliya">
+
+      <div>
+        <div class="panel-right-title">Ready to interview with Aaliya?</div>
+        <div id="role-label">Loading role…</div>
+      </div>
+
+      <!-- Orb Section -->
+      <div class="orb-section" role="img" aria-label="Aaliya AI orb visualizer">
+        <canvas id="orb-canvas" aria-hidden="true"></canvas>
+
+        <!-- Aaliya's message overlay -->
+        <div class="aaliya-msg-box hidden" id="aaliya-msg-box" aria-live="polite">
+          <span id="aaliya-msg"></span>
+        </div>
+      </div>
+
+      <!-- Status row -->
+      <div class="status-row">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text">Aaliya is ready — click Start to begin</span>
+        <span id="turn-count"></span>
+      </div>
+
+      <!-- Start Interview button -->
+      <button class="btn-start-interview" id="btn-start" aria-label="Start interview">
+        🎙️ &nbsp;Start Interview
+      </button>
+
+      <!-- End Interview button (hidden until started) -->
+      <button class="btn-end-interview hidden" id="btn-end" aria-label="End interview">
+        End Interview
+      </button>
+
+      <!-- Tips for the interview -->
+      <div class="tips-section">
+        <div class="tips-title">Tips for the interview</div>
+        <div class="tip-item">
+          <span class="tip-icon">🔇</span>
+          <span>Find a quiet room with no background noise</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-icon">💡</span>
+          <span>Good lighting — make sure your face is visible</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-icon">🎙️</span>
+          <span>Speak clearly and at a natural pace</span>
+        </div>
+        <div class="tip-item tip-red">
+          <span class="tip-icon">🚫</span>
+          <span>Any use of outside AI assistance will result in disqualification</span>
+        </div>
+      </div>
+
+      <!-- Connection test -->
+      <div class="conn-row">
+        <span>Connection Test</span>
+        <span class="conn-good">● Good</span>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ── Bottom Controls ────────────────────── -->
+  <div class="controls-bar" role="toolbar" aria-label="Interview controls">
+
+    <!-- Camera toggle -->
+    <button class="ctrl-btn" id="btn-cam" aria-label="Toggle camera" title="Toggle camera">
+      <span class="ctrl-icon">📹</span>
+      <span class="ctrl-label cam-label">Camera On</span>
+    </button>
+
+    <!-- Mic toggle -->
+    <button class="ctrl-btn" id="btn-mic" aria-label="Toggle microphone" title="Toggle microphone">
+      <span class="ctrl-icon mic-icon">🎙️</span>
+      <span class="ctrl-label mic-label">Mic</span>
+    </button>
+
+    <!-- Volume (decorative, browser controls TTS) -->
+    <button class="ctrl-btn" aria-label="Volume" title="Volume">
+      <span class="ctrl-icon">🔊</span>
+      <span class="ctrl-label">Volume</span>
+    </button>
+
+    <!-- Connection status -->
+    <div class="conn-status">Good</div>
+
+    <!-- End Interview -->
+    <button class="btn-end-interview hidden" id="btn-end-bar" aria-label="End interview">
+      End Interview
+    </button>
+
+  </div>
+
+  <!-- ── Interview Complete Overlay ──────────── -->
+  <div class="completion-overlay hidden" id="completion-overlay" role="dialog" aria-modal="true" aria-labelledby="comp-title">
+    <div class="completion-card">
+      <div class="completion-icon">🎉</div>
+      <h2 class="completion-title" id="comp-title">Interview Complete!</h2>
+      <p class="completion-sub">
+        Great work. Aaliya has finished evaluating your responses.<br/>
+        Your personalized PDF report is ready — click below to generate it instantly.
+      </p>
+
+      <button class="btn-report" id="btn-generate-report">
+        📄 &nbsp;Download My Report
+      </button>
+
+      <div class="report-loading-text hidden" id="report-loading">
+        <span class="spinner-sm"></span>
+        Generating your report (this takes ~15 seconds)…
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/orb.js"></script>
+  <script src="/js/gemini-live.js"></script>
+  <script src="/js/interview.js"></script>
+
+  <!-- Wire btn-end-bar to the same function as btn-end -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const endBar = document.getElementById('btn-end-bar');
+      const endMain = document.getElementById('btn-end');
+      if (endBar && endMain) {
+        endBar.addEventListener('click', () => endMain.click());
+        // Mirror visibility
+        const obs = new MutationObserver(() => {
+          endBar.classList.toggle('hidden', endMain.classList.contains('hidden'));
+        });
+        obs.observe(endMain, { attributes: true, attributeFilter: ['class'] });
+      }
+    });
+  </script>
+</body>
+</html>
