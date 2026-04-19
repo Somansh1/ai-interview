@@ -1,11 +1,12 @@
 // landing.js — Landing page micro-interactions
+// Editorial style: subtle stagger reveals, no floating blobs
 document.addEventListener('DOMContentLoaded', () => {
-  // Animate hero elements on load
+  // Animate hero elements on load — staggered fade-in with slight rise
   const items = document.querySelectorAll('[data-anim]');
   items.forEach((el, i) => {
     el.style.opacity = '0';
-    el.style.transform = 'translateY(24px)';
-    el.style.transition = `opacity 0.6s ease ${i * 0.12}s, transform 0.6s ease ${i * 0.12}s`;
+    el.style.transform = 'translateY(16px)';
+    el.style.transition = `opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) ${i * 0.1 + 0.15}s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) ${i * 0.1 + 0.15}s`;
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         el.style.opacity = '1';
@@ -22,20 +23,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Animate floating background blobs
-  const blobs = document.querySelectorAll('.bg-blob');
-  blobs.forEach((blob, i) => {
-    let y = 0;
-    let dir = i % 2 === 0 ? 1 : -1;
-    const speed = 0.3 + i * 0.1;
-    const amplitude = 20 + i * 8;
+  // Feature cards — intersection observer reveal on scroll
+  const cards = document.querySelectorAll('.feature-card');
+  if (cards.length && 'IntersectionObserver' in window) {
+    cards.forEach(card => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(20px)';
+    });
 
-    const animBlob = () => {
-      y += speed * dir * 0.01;
-      if (Math.abs(y) > amplitude) dir *= -1;
-      blob.style.transform = `translateY(${y}px)`;
-      requestAnimationFrame(animBlob);
-    };
-    animBlob();
-  });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, idx) => {
+        if (entry.isIntersecting) {
+          const card = entry.target;
+          const delay = Array.from(cards).indexOf(card) * 0.08;
+          card.style.transition = `opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s`;
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+          observer.unobserve(card);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    cards.forEach(card => observer.observe(card));
+  }
 });

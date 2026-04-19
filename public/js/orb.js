@@ -2,6 +2,9 @@
  * orb.js — Animated particle sphere for Aaliya (the AI interviewer)
  * States: idle | listening | speaking
  * Uses canvas 2D with Fibonacci sphere distribution + 3D projection
+ *
+ * Color palette: warm editorial — terracotta, amber, deep rose
+ * (matches the Vintage Editorial design system)
  */
 
 class ParticleOrb {
@@ -32,12 +35,14 @@ class ParticleOrb {
       const z = Math.sin(theta) * radius * R;
       const bY = y * R;
 
-      // Color: weighted random between indigo, purple, cyan
+      // Color: warm editorial palette — terracotta, amber, deep rose
       const t = Math.random();
       let color;
-      if (t < 0.35) color = { r: 99, g: 102, b: 241 };   // indigo
-      else if (t < 0.65) color = { r: 139, g: 92, b: 246 }; // purple
-      else color = { r: 0, g: 212, b: 255 };              // cyan
+      if (t < 0.30)      color = { r: 196, g: 77, b: 43 };    // terracotta
+      else if (t < 0.55) color = { r: 184, g: 134, b: 11 };   // dark goldenrod
+      else if (t < 0.75) color = { r: 168, g: 100, b: 78 };   // warm brown
+      else if (t < 0.90) color = { r: 210, g: 140, b: 100 };  // soft peach
+      else               color = { r: 140, g: 100, b: 80 };   // muted umber
 
       this.particles.push({
         bx: x, by: bY, bz: z,   // base position
@@ -153,7 +158,7 @@ class ParticleOrb {
       }
     }
 
-    // Central ambient glow
+    // Central ambient glow — warm tones
     let glowR, glowAlpha;
     if (this.state === 'speaking') {
       glowR = 60 + Math.sin(t * 6) * 18;
@@ -167,9 +172,9 @@ class ParticleOrb {
     }
 
     const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
-    grd.addColorStop(0, `rgba(99,102,241,${glowAlpha})`);
-    grd.addColorStop(0.5, `rgba(139,92,246,${glowAlpha * 0.5})`);
-    grd.addColorStop(1, 'rgba(0,212,255,0)');
+    grd.addColorStop(0, `rgba(196,77,43,${glowAlpha})`);        // terracotta core
+    grd.addColorStop(0.5, `rgba(184,134,11,${glowAlpha * 0.5})`); // golden mid
+    grd.addColorStop(1, 'rgba(210,140,100,0)');                   // fade out
     ctx.beginPath();
     ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
     ctx.fillStyle = grd;
@@ -179,12 +184,12 @@ class ParticleOrb {
     if (this.state === 'speaking') {
       const outerR = 155 + Math.sin(t * 3) * 8;
       const outerGrd = ctx.createRadialGradient(cx, cy, outerR - 20, cx, cy, outerR + 20);
-      outerGrd.addColorStop(0, 'rgba(99,102,241,0)');
-      outerGrd.addColorStop(0.4, 'rgba(99,102,241,0.08)');
-      outerGrd.addColorStop(1, 'rgba(0,212,255,0)');
+      outerGrd.addColorStop(0, 'rgba(196,77,43,0)');
+      outerGrd.addColorStop(0.4, 'rgba(196,77,43,0.08)');
+      outerGrd.addColorStop(1, 'rgba(184,134,11,0)');
       ctx.beginPath();
       ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(99,102,241,0.12)';
+      ctx.strokeStyle = 'rgba(196,77,43,0.10)';
       ctx.lineWidth = 1;
       ctx.stroke();
     }
