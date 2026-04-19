@@ -3,3 +3,4 @@ node_modules/
 *.pdf
 uploads/
 .DS_Store
+frontend-slides/
