@@ -1,9 +1,40 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { getKey } = require('../config');
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+// Evaluator model chain (free-tier quotas). Pinned IDs, not -latest aliases, so scores stay
+// reproducible. A median is never mixed across models: all runs go to the first model that works.
+// Gemma: no responseSchema (plain JSON in the prompt), text only, runs one after another (16K TPM).
+const EVAL_CHAIN = [
+  { name: 'gemini-3.5-flash-lite', gemini: true },
+  { name: 'gemini-3.1-flash-lite', gemini: true },
+  { name: 'gemma-4-31b-it', gemini: false },
+  { name: 'gemma-4-26b-a4b-it', gemini: false },
+];
 
-// In-memory session store: sessionId → { chat, history, systemPrompt }
-const sessions = new Map();
+/** Parses model JSON that may be wrapped in fences or preceded by reasoning text (Gemma). */
+function parseJsonLoose(text) {
+  const t = String(text ?? '').trim();
+  try { return JSON.parse(t); } catch { /* fall through */ }
+  const found = [];
+  for (let i = 0; i < t.length; i++) {
+    if (t[i] !== '{') continue;
+    let depth = 0, inStr = false;
+    for (let j = i; j < t.length; j++) {
+      const c = t[j];
+      if (inStr) { if (c === String.fromCharCode(92)) j++; else if (c === '"') inStr = false; continue; }
+      if (c === '"') inStr = true;
+      else if (c === '{') depth++;
+      else if (c === '}' && --depth === 0) {
+        try { found.push(JSON.parse(t.slice(i, j + 1))); } catch { /* not valid */ }
+        i = j;
+        break;
+      }
+    }
+  }
+  const best = found.reverse().find(o => Array.isArray(o?.rubric)) || found[0];
+  if (!best) throw new Error('Model returned no parseable JSON');
+  return best;
+}
 
 // ─── Retry helper ─────────────────────────────────────────────────────────────
 /**
@@ -51,72 +82,35 @@ async function withRetry(fn, maxAttempts = 3) {
   }
 }
 
-// ─── Session management ───────────────────────────────────────────────────────
-
 /**
- * Start a new interview session and get the opening message from Aaliya
+ * Runs the evaluation `runs` times on ONE model (the first in the chain that returns at least
+ * one parseable result). Gemini models run in parallel, Gemma sequentially.
+ * @param {(o:{plainJson:boolean, frameCount:number}) => string} buildPrompt
+ * @param {string[]} frames base64 JPEGs, held in memory only (ignored by Gemma)
+ * @returns {{results:object[], model:string, framesUsed:boolean, requested:number}}
  */
-async function startSession(sessionId, systemPrompt, openingContext) {
-  const model = genAI.getGenerativeModel({
-    model: 'gemini-2.5-flash',
-    systemInstruction: systemPrompt,
-  });
-
-  const chat = model.startChat({ history: [] });
-
-  const result = await withRetry(() => chat.sendMessage(openingContext));
-  const response = result.response.text();
-
-  sessions.set(sessionId, {
-    chat,
-    systemPrompt,
-    history: [
-      { role: 'user', parts: [{ text: openingContext }] },
-      { role: 'model', parts: [{ text: response }] },
-    ],
-  });
-
-  return response;
+async function generateEvaluationRuns(buildPrompt, frames = [], generationConfig = {}, runs = 3) {
+  const key = getKey();
+  if (!key) throw new Error('No Gemini API key set. Add one in Settings.');
+  let lastErr;
+  for (const m of EVAL_CHAIN) {
+    const useFrames = m.gemini ? frames : [];
+    const prompt = buildPrompt({ plainJson: !m.gemini, frameCount: useFrames.length });
+    const { responseSchema, responseMimeType, ...plain } = generationConfig;
+    const model = new GoogleGenerativeAI(key).getGenerativeModel({ model: m.name, generationConfig: m.gemini ? generationConfig : plain });
+    const parts = [{ text: prompt }, ...useFrames.map(data => ({ inlineData: { mimeType: 'image/jpeg', data } }))];
+    const one = () => withRetry(() => model.generateContent({ contents: [{ role: 'user', parts }] }), 3)
+      .then(r => parseJsonLoose(r.response.text()));
+    let settled = [];
+    if (m.gemini) settled = await Promise.allSettled(Array.from({ length: runs }, one));
+    else for (let i = 0; i < runs; i++) settled.push(await one().then(value => ({ status: 'fulfilled', value }), reason => ({ status: 'rejected', reason })));
+    const results = settled.filter(x => x.status === 'fulfilled').map(x => x.value);
+    if (results.length) return { results, model: m.name, framesUsed: useFrames.length > 0, requested: runs };
+    lastErr = settled[0].reason;
+    if ([401, 403].includes(lastErr?.status)) throw lastErr;   // key problem: no point trying other models
+    console.warn(`[gemini] ${m.name} failed (${lastErr?.status ?? lastErr?.message}), trying next model`);
+  }
+  throw lastErr;
 }
 
-/**
- * Continue an existing session with a user message
- */
-async function sendMessage(sessionId, userMessage) {
-  const session = sessions.get(sessionId);
-  if (!session) throw new Error(`Session ${sessionId} not found`);
-
-  const result = await withRetry(() => session.chat.sendMessage(userMessage));
-  const response = result.response.text();
-
-  session.history.push(
-    { role: 'user', parts: [{ text: userMessage }] },
-    { role: 'model', parts: [{ text: response }] }
-  );
-
-  return response;
-}
-
-/**
- * One-shot generation for evaluation (no session needed).
- * Uses a higher retry count because report generation is a one-time
- * expensive operation the user really doesn't want to repeat manually.
- */
-async function generateEvaluation(prompt) {
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
-  const result = await withRetry(() => model.generateContent(prompt), 5);
-  return result.response.text();
-}
-
-function deleteSession(sessionId) {
-  sessions.delete(sessionId);
-}
-
-/**
- * Retrieve the system prompt stored for a session (used by live token route)
- */
-function getSystemPrompt(sessionId) {
-  return sessions.get(sessionId)?.systemPrompt ?? null;
-}
-
-module.exports = { startSession, sendMessage, generateEvaluation, deleteSession, getSystemPrompt };
+module.exports = { generateEvaluationRuns, parseJsonLoose };

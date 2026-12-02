@@ -3,39 +3,24 @@
  * NO API keys, NO secrets. Only calls our own server.
  */
 
+// Per-launch secret from the Electron preload; the local server rejects /api calls without it
+const authHeaders = (extra = {}) => ({ 'X-Aaliya-Token': (window.aaliya && window.aaliya.token) || '', ...extra });
+
 const API = {
   /**
    * Start a new interview session
    * @param {FormData} formData - contains resume file + text fields
-   * @returns {Promise<{sessionId, openingMessage, resumeText}>}
+   * @returns {Promise<{resumeText}>}
    */
   async startInterview(formData) {
     const res = await fetch('/api/start-interview', {
       method: 'POST',
+      headers: authHeaders(),
       body: formData, // multer handles multipart
     });
     if (!res.ok) {
       const err = await res.json();
       throw new Error(err.error || 'Failed to start interview');
-    }
-    return res.json();
-  },
-
-  /**
-   * Send a user message and get Aaliya's next response
-   * @param {string} sessionId
-   * @param {string} message
-   * @returns {Promise<{message, isComplete}>}
-   */
-  async chat(sessionId, message) {
-    const res = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sessionId, message }),
-    });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || 'Chat request failed');
     }
     return res.json();
   },
@@ -48,7 +33,7 @@ const API = {
   async generateReport(data) {
     const res = await fetch('/api/generate-report', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(data),
     });
     if (!res.ok) {
@@ -58,22 +43,32 @@ const API = {
     return res.blob();
   },
 
-  /**
-   * Provision an ephemeral Gemini Live token (API key stays server-side)
-   * @param {Object} sessionData - interview setup fields
-   * @returns {Promise<{ token, wsUrl, model }>}
-   */
-  async getLiveToken(sessionData) {
-    const res = await fetch('/api/live/token', {
+  /** Masked key status: { hasKey, masked } */
+  async getSettings() {
+    return (await fetch('/api/settings', { headers: authHeaders() })).json();
+  },
+
+  async saveKey(apiKey) {
+    const res = await fetch('/api/settings', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(sessionData),
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ apiKey }),
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ error: 'Unknown error' }));
-      throw new Error(err.error || 'Could not get live token');
-    }
-    return res.json();
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not save the key');
+    return data;
+  },
+
+  /** Tests the typed key, or the saved one when apiKey is empty */
+  async testKey(apiKey) {
+    const res = await fetch('/api/settings/test', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ apiKey }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Key test failed');
+    return data;
   },
 };
 

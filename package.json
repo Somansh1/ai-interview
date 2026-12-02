@@ -1,25 +1,50 @@
 {
-  "name": "ai-mock-interviews",
+  "name": "aaliyamock-ai",
   "version": "1.0.0",
-  "description": "ZaraMock AI - Gemini-powered mock interview platform",
-  "main": "server/index.js",
+  "description": "AaliyaMock AI - Gemini-powered mock interview practice for any role",
+  "main": "electron/main.js",
   "scripts": {
-    "start": "node server/index.js",
-    "dev": "nodemon server/index.js"
+    "start": "electron .",
+    "dev": "electron .",
+    "test": "node test/scoring.test.js",
+    "dist": "electron-builder --win nsis portable"
   },
   "dependencies": {
-    "@google/genai": "^1.50.1",
     "@google/generative-ai": "^0.21.0",
     "dotenv": "^16.4.5",
     "express": "^4.18.2",
     "mammoth": "^1.8.0",
     "multer": "^1.4.5-lts.1",
     "pdf-parse": "^1.1.1",
-    "puppeteer": "^22.0.0",
-    "uuid": "^9.0.0",
     "ws": "^8.20.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.0"
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.aaliyamock.app",
+    "productName": "AaliyaMock AI",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "server/**",
+      "public/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }
+

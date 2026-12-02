@@ -3,3 +3,6 @@ node_modules/
 *.pdf
 uploads/
 .DS_Store
+.env.*
+!.env.example
+dist/

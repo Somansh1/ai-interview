@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interview Room — ZaraMock AI</title>
+  <title>Interview Room — AaliyaMock AI</title>
   <meta name="description" content="Your AI mock interview with Aaliya is in progress." />
   <link rel="stylesheet" href="/css/interview.css" />
 </head>
@@ -11,7 +11,7 @@
 
   <!-- ── Top Bar ────────────────────────────── -->
   <header class="top-bar">
-    <div class="top-logo">ZaraMock AI</div>
+    <div class="top-logo">AaliyaMock AI</div>
 
     <div class="top-steps">
       <div class="tstep done">
@@ -30,52 +30,57 @@
       </div>
     </div>
 
-    <div class="candidate-chip" id="candidate-chip">Candidate</div>
+    <div class="top-right">
+      <div class="conn-status" id="conn-status" data-state="idle" role="status">Not connected</div>
+      <div class="candidate-chip" id="candidate-chip">Candidate</div>
+    </div>
   </header>
 
-  <!-- ── Warning Banner ─────────────────────── -->
-  <div class="warning-banner" id="warning-banner" role="alert">
-    <span class="warning-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
-    <span>For the best interview experience, use <strong>Google Chrome</strong> with microphone permissions enabled.</span>
-    <button class="banner-close" id="banner-close" aria-label="Dismiss">✕</button>
+  <!-- ── Dismissible toast ──────────────────── -->
+  <div class="toast" id="warning-banner" role="status">
+    <span>Allow <strong>microphone</strong> access when prompted so Aaliya can hear you.</span>
+    <button class="toast-close" id="banner-close" aria-label="Dismiss"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 
-  <!-- ── Session label ──────────────────────── -->
-  <div class="session-label">
-    <h2>Mock Interview Session with Aaliya</h2>
-    <p>Aaliya will conduct an AI-powered interview tailored to your role. Your conversation is private and not stored.</p>
-  </div>
+  <!-- ── Stage ──────────────────────────────── -->
+  <main class="stage" aria-label="Interview with Aaliya">
 
-  <!-- ── Main Content ───────────────────────── -->
-  <main class="interview-main">
+    <span id="timer" class="timer-cap hidden" role="timer" aria-label="Time remaining"></span>
+    <span id="timer-live" class="sr-only" aria-live="polite"></span>
 
-    <!-- Left Panel: Camera -->
-    <section class="panel-left" aria-label="Camera check">
-      <div>
-        <div class="panel-title">Check your camera</div>
-        <div class="panel-sub">Ensure you're in a well-lit area with your face clearly visible. The camera feed is local only — not transmitted.</div>
+    <div class="role-pill" id="role-label">Loading role…</div>
+
+    <!-- Camera picture-in-picture -->
+    <div class="pip">
+      <video id="camera-video" autoplay muted playsinline class="hidden"></video>
+      <div class="cam-placeholder" id="cam-placeholder" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3m3-3h6l2 3h4a2 2 0 0 1 2 2v9.34M1 1l22 22"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+      </div>
+    </div>
+
+    <canvas id="orb-canvas" aria-hidden="true"></canvas>
+
+    <div class="stage-body">
+      <div class="status-chip" role="status">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">Aaliya is ready — press Start to begin</span>
+        <span id="turn-count"></span>
+      </div>
+      <a id="key-link" class="key-link hidden" href="/settings.html?next=setup">Add your Gemini key to start</a>
+
+      <button class="btn-start-interview" id="btn-start" aria-label="Start interview">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Start interview
+      </button>
+
+      <!-- Aaliya's captions -->
+      <div class="aaliya-msg-box hidden" id="aaliya-msg-box" aria-live="polite">
+        <span id="aaliya-msg"></span>
       </div>
 
-      <!-- Camera Preview -->
-      <div class="camera-box">
-        <video id="camera-video" autoplay muted playsinline class="hidden"></video>
-
-        <div class="cam-placeholder" id="cam-placeholder">
-          <div class="cam-placeholder-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
-          <div class="cam-placeholder-text">Please allow camera access for the best experience. Click "Start Interview" to continue without camera.</div>
-        </div>
-
-        <div id="cam-off-badge" class="hidden">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Camera off
-        </div>
-      </div>
-
-      <!-- Transcript / user speech area (shown during interview) -->
-      <div class="transcript-section">
-        <div class="transcript-label">Your Response</div>
-        <div class="user-bubble-wrap hidden" id="user-bubble-wrap">
-          <span id="user-transcript"></span>
-        </div>
+      <!-- Candidate's last words -->
+      <div class="user-bubble-wrap hidden" id="user-bubble-wrap">
+        <span id="user-transcript"></span>
       </div>
 
       <!-- Text input fallback (shown if STT not available) -->
@@ -83,103 +88,34 @@
         <input type="text" id="text-input" placeholder="Type your answer and press Enter…" />
         <button id="btn-send">Send</button>
       </div>
-    </section>
 
-    <!-- Right Panel: Orb + Tips -->
-    <section class="panel-right" aria-label="Interview with Aaliya">
+      <p class="footnote">Find a quiet, well-lit room and speak naturally. Camera is optional: if on, small frames go to Gemini for presence feedback and nothing is saved. Outside AI help means disqualification.</p>
+    </div>
 
-      <div>
-        <div class="panel-right-title">Ready to interview with Aaliya?</div>
-        <div id="role-label">Loading role…</div>
-      </div>
-
-      <!-- Orb Section -->
-      <div class="orb-section" role="img" aria-label="Aaliya AI orb visualizer">
-        <canvas id="orb-canvas" aria-hidden="true"></canvas>
-
-        <!-- Aaliya's message overlay -->
-        <div class="aaliya-msg-box hidden" id="aaliya-msg-box" aria-live="polite">
-          <span id="aaliya-msg"></span>
-        </div>
-      </div>
-
-      <!-- Status row -->
-      <div class="status-row">
-        <div class="status-dot" id="status-dot"></div>
-        <span id="status-text">Aaliya is ready — click Start to begin</span>
-        <span id="turn-count"></span>
-      </div>
-
-      <!-- Start Interview button -->
-      <button class="btn-start-interview" id="btn-start" aria-label="Start interview">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg>&nbsp;Start Interview
+    <!-- Dock -->
+    <div class="dock" role="toolbar" aria-label="Interview controls">
+      <button class="dock-btn" id="btn-mic" aria-label="Mute microphone">
+        <span class="mic-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
       </button>
 
-      <!-- End Interview button (hidden until started) -->
-      <button class="btn-end-interview hidden" id="btn-end" aria-label="End interview">
-        End Interview
+      <button class="dock-btn" id="btn-cam" aria-label="Turn camera off">
+        <svg class="cam-on-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <svg class="cam-off-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
       </button>
 
-      <!-- Tips for the interview -->
-      <div class="tips-section">
-        <div class="tips-title">Tips for the interview</div>
-        <div class="tip-item">
-          <span class="tip-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></span>
-          <span>Find a quiet room with no background noise</span>
-        </div>
-        <div class="tip-item">
-          <span class="tip-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></span>
-          <span>Good lighting — make sure your face is visible</span>
-        </div>
-        <div class="tip-item">
-          <span class="tip-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
-          <span>Speak clearly and at a natural pace</span>
-        </div>
-        <div class="tip-item tip-red">
-          <span class="tip-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></span>
-          <span>Any use of outside AI assistance will result in disqualification</span>
-        </div>
-      </div>
+      <form class="steer-box hidden" id="steer-form" autocomplete="off">
+        <label class="sr-only" for="steer-input">Steer the interview</label>
+        <input type="text" id="steer-input" maxlength="300" placeholder="Steer: ask harder questions, focus on leadership" />
+        <button type="submit" id="btn-steer" aria-label="Send steering note">
+          <svg class="btn-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          <svg class="btn-check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg>
+        </button>
+        <div id="steer-ok" aria-live="polite"></div>
+      </form>
 
-      <!-- Connection test -->
-      <div class="conn-row">
-        <span>Connection Test</span>
-        <span class="conn-good">● Good</span>
-      </div>
-
-    </section>
+      <button class="btn-end-interview hidden" id="btn-end" aria-label="End interview">End</button>
+    </div>
   </main>
-
-  <!-- ── Bottom Controls ────────────────────── -->
-  <div class="controls-bar" role="toolbar" aria-label="Interview controls">
-
-    <!-- Camera toggle -->
-    <button class="ctrl-btn" id="btn-cam" aria-label="Toggle camera" title="Toggle camera">
-      <span class="ctrl-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
-      <span class="ctrl-label cam-label">Camera On</span>
-    </button>
-
-    <!-- Mic toggle -->
-    <button class="ctrl-btn" id="btn-mic" aria-label="Toggle microphone" title="Toggle microphone">
-      <span class="ctrl-icon mic-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
-      <span class="ctrl-label mic-label">Mic</span>
-    </button>
-
-    <!-- Volume (decorative, browser controls TTS) -->
-    <button class="ctrl-btn" aria-label="Volume" title="Volume">
-      <span class="ctrl-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></span>
-      <span class="ctrl-label">Volume</span>
-    </button>
-
-    <!-- Connection status -->
-    <div class="conn-status">Good</div>
-
-    <!-- End Interview -->
-    <button class="btn-end-interview hidden" id="btn-end-bar" aria-label="End interview">
-      End Interview
-    </button>
-
-  </div>
 
   <!-- ── Interview Complete Overlay ──────────── -->
   <div class="completion-overlay hidden" id="completion-overlay" role="dialog" aria-modal="true" aria-labelledby="comp-title">
@@ -208,20 +144,5 @@
   <script src="/js/gemini-live.js"></script>
   <script src="/js/interview.js"></script>
 
-  <!-- Wire btn-end-bar to the same function as btn-end -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const endBar = document.getElementById('btn-end-bar');
-      const endMain = document.getElementById('btn-end');
-      if (endBar && endMain) {
-        endBar.addEventListener('click', () => endMain.click());
-        // Mirror visibility
-        const obs = new MutationObserver(() => {
-          endBar.classList.toggle('hidden', endMain.classList.contains('hidden'));
-        });
-        obs.observe(endMain, { attributes: true, attributeFilter: ['class'] });
-      }
-    });
-  </script>
 </body>
 </html>

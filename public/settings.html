@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — AaliyaMock AI</title>
+  <link rel="stylesheet" href="/css/setup.css" />
+</head>
+
+<body>
+  <header class="setup-header">
+    <a href="/" class="header-logo">AaliyaMock AI</a>
+    <div></div>
+    <a href="/setup.html" class="header-link">Back to setup</a>
+  </header>
+
+  <main class="setup-main">
+    <div class="setup-card">
+      <div class="card-eyebrow">Settings</div>
+      <h1 class="card-title">Gemini API key</h1>
+      <p class="card-sub">Aaliya runs on Google Gemini. Paste your own key to start practicing. It stays on this device
+        and is never shown in full again.</p>
+
+      <div id="key-state" class="key-state">No key set</div>
+
+      <form id="key-form" novalidate>
+        <div class="field">
+          <label for="api-key">API key</label>
+          <div class="key-row">
+            <input type="password" id="api-key" autocomplete="off" spellcheck="false" placeholder="Paste your key here" />
+            <button type="button" id="btn-test" class="btn-secondary">Test key</button>
+          </div>
+          <div class="field-hint">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank"
+              rel="noopener">aistudio.google.com/apikey</a>.</div>
+        </div>
+
+        <div id="status" class="status-line" role="status" aria-live="polite"></div>
+
+        <button type="submit" id="btn-save" class="btn-begin">Save key</button>
+      </form>
+
+      <div class="form-divider"></div>
+      <button type="button" id="btn-clear" class="btn-text hidden">Remove saved key</button>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/settings.js"></script>
+</body>
+
+</html>

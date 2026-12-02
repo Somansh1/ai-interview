@@ -28,7 +28,7 @@
         <span class="step-num">3</span>Report
       </div>
     </div>
-    <div></div><!-- spacer -->
+    <a href="/settings.html" class="header-link">Settings</a>
   </header>
 
   <!-- Main -->
@@ -37,8 +37,13 @@
 
       <div class="card-eyebrow">Step 1 of 3</div>
       <h1 class="card-title">Set up your interview</h1>
-      <p class="card-sub">Aaliya will tailor every question to your resume and target role. The interview takes about 10
+      <p class="card-sub">Aaliya will tailor every question to your resume, role, level and the scenario you choose. Pick a length from 5 to 45
         minutes.</p>
+
+      <div id="key-banner" class="banner hidden" role="status">
+        <span id="key-banner-text">Add your Gemini key to start practicing.</span>
+        <a href="/settings.html?next=setup" class="banner-link">Add your Gemini key</a>
+      </div>
 
       <form id="setup-form" novalidate>
 
@@ -52,14 +57,53 @@
         <!-- Role + Company -->
         <div class="field-row">
           <div class="field">
-            <label for="target-role">Target Role <span style="color:var(--red)">*</span></label>
-            <input type="text" id="target-role" name="targetRole" placeholder="e.g. Software Engineer" required />
+            <label for="target-role">Target role <span class="optional">(required)</span></label>
+            <input type="text" id="target-role" name="targetRole" list="role-presets" placeholder="e.g. Product Manager" aria-required="true" aria-describedby="role-error" />
+            <div id="role-error" class="field-error" aria-live="polite"></div>
+            <datalist id="role-presets">
+              <option value="Software Engineer"></option><option value="Product Manager"></option>
+              <option value="Data Analyst"></option><option value="Sales"></option>
+              <option value="Marketing"></option><option value="Designer"></option>
+              <option value="Nurse"></option><option value="Teacher"></option>
+              <option value="Finance"></option><option value="Customer Support"></option>
+              <option value="Consultant"></option>
+            </datalist>
           </div>
           <div class="field">
             <label for="company">Company <span class="optional">(optional)</span></label>
-            <input type="text" id="company" name="company" placeholder="e.g. Google, Goldman Sachs" />
+            <input type="text" id="company" name="company" placeholder="e.g. a company or organisation" />
           </div>
         </div>
+
+        <!-- Seniority, interview type, duration -->
+        <div class="field">
+          <label for="level">Seniority</label>
+          <select id="level" name="level">
+            <option>Intern / Entry</option><option>Junior</option><option selected>Mid-level</option>
+            <option>Senior</option><option>Lead / Manager</option><option>Executive</option>
+          </select>
+        </div>
+
+        <fieldset class="field seg-field">
+          <legend>Interview type</legend>
+          <div class="seg" role="radiogroup">
+            <label><input type="radio" name="interviewType" value="behavioral" /><span>Behavioral</span></label>
+            <label><input type="radio" name="interviewType" value="technical" /><span>Technical</span></label>
+            <label><input type="radio" name="interviewType" value="case" /><span>Case</span></label>
+            <label><input type="radio" name="interviewType" value="mixed" checked /><span>Mixed</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field seg-field">
+          <legend>Duration <span class="optional">(minutes)</span></legend>
+          <div class="seg" role="radiogroup">
+            <label><input type="radio" name="duration" value="5" /><span>5</span></label>
+            <label><input type="radio" name="duration" value="10" checked /><span>10</span></label>
+            <label><input type="radio" name="duration" value="15" /><span>15</span></label>
+            <label><input type="radio" name="duration" value="30" /><span>30</span></label>
+            <label><input type="radio" name="duration" value="45" /><span>45</span></label>
+          </div>
+        </fieldset>
 
         <!-- Job Description -->
         <div class="field">
@@ -69,11 +113,32 @@
             placeholder="Paste the job description here to get the most targeted interview questions…"></textarea>
         </div>
 
+        <!-- Scenario -->
+        <div class="field">
+          <label for="scenario">Scenario <span class="optional">(optional — steer the environment)</span></label>
+          <textarea id="scenario" name="scenario" maxlength="1500"
+            placeholder="e.g. A stressful panel interview at an early-stage startup, or paste details about the company…"></textarea>
+          <div class="char-count"><span id="scenario-count">0</span> / 1500</div>
+        </div>
+
+        <!-- Camera (opt-in) -->
+        <div class="field">
+          <div class="switch-row">
+            <div class="switch-text">
+              <label for="use-camera">Camera feedback</label>
+              <span class="switch-sub">Optional. Off by default.
+                <button type="button" class="link-btn" id="cam-more" aria-expanded="false" aria-controls="cam-privacy">Learn more</button></span>
+            </div>
+            <input type="checkbox" role="switch" class="switch" id="use-camera" />
+          </div>
+          <div id="cam-privacy" class="field-hint hidden">While on, small frames are sent to Gemini during the interview and a few samples are scored for posture, eye contact and composure. Nothing is saved to disk or included in the report.</div>
+        </div>
+
         <div class="form-divider"></div>
 
         <!-- Resume Upload -->
         <div class="field">
-          <label>Resume <span style="color:var(--red)">*</span></label>
+          <label>Resume <span class="optional">(optional)</span></label>
 
           <div id="dropzone" class="dropzone">
             <div class="dropzone-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -98,7 +163,7 @@
                 <polyline points="10 9 9 9 8 9" />
               </svg></span>
             <span id="resume-name" class="resume-name"></span>
-            <button type="button" id="remove-resume" class="btn-remove" title="Remove">✕</button>
+            <button type="button" id="remove-resume" class="btn-remove" title="Remove resume" aria-label="Remove resume">✕</button>
           </div>
         </div>
 
@@ -112,6 +177,7 @@
             <span class="spinner"></span> Starting…
           </span>
         </button>
+        <div id="begin-reason" class="begin-reason" aria-live="polite"></div>
 
       </form>
     </div>

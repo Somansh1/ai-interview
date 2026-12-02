@@ -18,16 +18,45 @@ document.addEventListener('DOMContentLoaded', () => {
   let resumeFile = null;
   const targetRoleInput = document.getElementById('target-role');
 
+  const roleError = document.getElementById('role-error');
+  const beginReason = document.getElementById('begin-reason');
+  const keyBanner = document.getElementById('key-banner');
+  let hasKey = false;
+
+  // Begin stays disabled until a role is entered and a key exists; the reason is always visible
   function checkFormValidity() {
-    const roleValue = targetRoleInput.value.trim();
-    if (roleValue !== '' && resumeFile !== null) {
-      btnBegin.disabled = false;
-    } else {
-      btnBegin.disabled = true;
-    }
+    const hasRole = targetRoleInput.value.trim() !== '';
+    if (hasRole) { roleError.textContent = ''; targetRoleInput.removeAttribute('aria-invalid'); }
+    btnBegin.disabled = !(hasRole && hasKey);
+    beginReason.textContent = !hasKey ? 'Add your Gemini key in Settings to continue.' : !hasRole ? 'Enter a role to continue.' : '';
   }
 
   targetRoleInput.addEventListener('input', checkFormValidity);
+  targetRoleInput.addEventListener('blur', () => {
+    if (targetRoleInput.value.trim() === '') {
+      targetRoleInput.setAttribute('aria-invalid', 'true');
+      roleError.textContent = 'Enter the role you are interviewing for.';
+    }
+  });
+  checkFormValidity();
+
+  const scenarioInput = document.getElementById('scenario');
+  scenarioInput.addEventListener('input', () => {
+    document.getElementById('scenario-count').textContent = scenarioInput.value.length;
+  });
+
+  document.getElementById('cam-more').addEventListener('click', (e) => {
+    const open = document.getElementById('cam-privacy').classList.toggle('hidden') === false;
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+  });
+
+  // No key yet: stay on this page, show a banner that links to Settings
+  window.API.getSettings().then(st => { hasKey = !!st.hasKey; }).catch(() => {
+    document.getElementById('key-banner-text').textContent = 'Could not check your Gemini key.';
+  }).finally(() => {
+    keyBanner.classList.toggle('hidden', hasKey);
+    checkFormValidity();
+  });
 
   // --- Dropzone ---
   dropzone.addEventListener('click', () => resumeInput.click());
@@ -80,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function setLoading(loading) {
-    btnBegin.disabled = loading;
+    if (loading) btnBegin.disabled = true; else checkFormValidity();
     btnText.classList.toggle('hidden', loading);
     btnLoader.classList.toggle('hidden', !loading);
   }
@@ -94,10 +123,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const targetRole = document.getElementById('target-role').value.trim();
     const company = document.getElementById('company').value.trim();
     const jobDescription = document.getElementById('job-description').value.trim();
+    const level = document.getElementById('level').value;
+    const interviewType = form.querySelector('input[name=interviewType]:checked').value;
+    const duration = Number(form.querySelector('input[name=duration]:checked').value);
+    const scenario = document.getElementById('scenario').value.trim();
+    const camera = document.getElementById('use-camera').checked;
 
-    if (!targetRole || !resumeFile) {
-      showError('Please enter your target role and upload a resume.');
-      if (!targetRole) document.getElementById('target-role').focus();
+    if (!targetRole) {
+      targetRoleInput.setAttribute('aria-invalid', 'true');
+      roleError.textContent = 'Enter the role you are interviewing for.';
+      targetRoleInput.focus();
       return;
     }
 
@@ -109,18 +144,26 @@ document.addEventListener('DOMContentLoaded', () => {
       formData.append('targetRole', targetRole);
       formData.append('company', company);
       formData.append('jobDescription', jobDescription);
+      formData.append('level', level);
+      formData.append('interviewType', interviewType);
+      formData.append('duration', duration);
+      formData.append('scenario', scenario);
       if (resumeFile) formData.append('resume', resumeFile);
 
       const data = await window.API.startInterview(formData);
 
       // Store session data for the interview page
       sessionStorage.setItem('interviewData', JSON.stringify({
-        sessionId: data.sessionId,
-        openingMessage: data.openingMessage,
         resumeText: data.resumeText || '',
         candidateName,
         targetRole,
         company,
+        jobDescription,
+        level,
+        interviewType,
+        duration,
+        scenario,
+        camera,
       }));
 
       window.location.href = '/interview.html';
